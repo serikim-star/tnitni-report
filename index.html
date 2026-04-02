@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>김지우 · 트니트니 리포트</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  background:#e8ede8;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  padding:32px 16px;
+}
+:root{
+  --green:#00C896;--green-dark:#009672;--green-light:#E8FAF4;
+  --orange:#E8891A;--orange-light:#FFF5E6;
+  --blue:#2B7FE8;--blue-light:#EAF3FF;
+  --red:#F4845F;--red-light:#FEF0F0;
+  --yellow-light:#fffdf0;--yellow-border:#f5e8a0;
+  --text:#111;--sub:#555;--muted:#aaa;
+  --border:#f0f0f0;--bg:#f7f9f7;
+  --r:14px;--rsm:8px;
+}
+
+/* Phone shell */
+.phone{
+  width:375px;
+  background:#f7f9f7;
+  border-radius:44px;
+  border:10px solid #1a1a1a;
+  overflow:hidden;
+  box-shadow:0 24px 64px rgba(0,0,0,0.35),0 4px 12px rgba(0,0,0,0.2);
+  position:relative;
+  flex-shrink:0;
+}
+.notch{height:32px;background:#1a1a1a;display:flex;align-items:center;justify-content:center;}
+.notch-bar{width:90px;height:5px;background:#333;border-radius:3px;}
+.status{display:flex;justify-content:space-between;padding:6px 16px 2px;background:#fff;font-size:11px;font-weight:600;color:#111;}
+.phone-body{height:720px;overflow-y:auto;background:#f7f9f7;scrollbar-width:none;}
+.phone-body::-webkit-scrollbar{display:none;}
+.home-bar{height:22px;background:#fff;display:flex;justify-content:center;align-items:flex-end;padding-bottom:6px;}
+.home-indicator{width:100px;height:4px;background:#ddd;border-radius:2px;}
+
+/* Header */
+.header{background:#fff;padding:12px 16px 8px;border-bottom:1px solid #eee;}
+.header-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--green-dark);flex-shrink:0;}
+.child-name{font-size:15px;font-weight:700;color:var(--text);}
+.child-sub{font-size:10px;color:var(--muted);margin-top:1px;}
+.mood{margin-left:auto;text-align:center;}
+.mood-emoji{font-size:22px;line-height:1;}
+.mood-label{font-size:9px;color:var(--muted);margin-top:2px;}
+
+/* Tabs */
+.tab-row{display:flex;background:#fff;border-bottom:1.5px solid #eee;}
+.tab{flex:1;text-align:center;padding:10px 0 8px;font-size:11px;color:#bbb;font-weight:500;cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1.5px;transition:color .15s;}
+.tab.active{color:var(--green);border-bottom-color:var(--green);font-weight:700;}
+
+/* Pages */
+.page{display:none;padding:12px 12px 32px;}
+.page.active{display:block;}
+
+/* Cards */
+.card{background:#fff;border-radius:var(--r);padding:13px 14px;margin-bottom:10px;border:1px solid var(--border);}
+.hl-card{background:#fff;border-radius:var(--r);padding:13px 14px;margin-bottom:10px;border:1px solid #eaf5f0;}
+.card-title{font-size:11px;font-weight:700;color:#333;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;}
+.section-tag{font-size:10px;font-weight:700;letter-spacing:.04em;margin-bottom:5px;}
+.big-num{font-size:28px;font-weight:800;color:var(--text);margin:4px 0 0;line-height:1;}
+.big-num span{font-size:12px;font-weight:500;color:var(--muted);margin-left:3px;}
+.compare{font-size:10px;color:var(--muted);margin-top:3px;}
+.compare b{color:var(--green);}
+.desc{font-size:11px;color:var(--sub);line-height:1.6;}
+
+/* Badges */
+.badge{font-size:9px;border-radius:20px;padding:2px 8px;font-weight:600;}
+.bg{background:var(--green-light);color:#00A87A;}
+.bo{background:var(--orange-light);color:var(--orange);}
+.bb{background:var(--blue-light);color:var(--blue);}
+
+/* Mini 3-col */
+.mini-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;}
+.mini-card{background:var(--green-light);border-radius:10px;padding:9px 6px;text-align:center;}
+.mc-val{font-size:15px;font-weight:800;color:var(--green-dark);}
+.mc-val span{font-size:9px;font-weight:400;color:var(--muted);}
+.mc-label{font-size:8px;color:var(--muted);margin-top:2px;}
+
+/* Video */
+.video-wrap{position:relative;border-radius:var(--r);overflow:hidden;margin-bottom:10px;aspect-ratio:16/9;background:linear-gradient(135deg,#0a1f12,#1a3d20,#0d2916);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;}
+.play-btn{width:48px;height:48px;border-radius:50%;background:rgba(0,200,150,.85);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s;}
+.play-btn:hover{transform:scale(1.1);}
+.play-tri{width:0;height:0;border-top:9px solid transparent;border-bottom:9px solid transparent;border-left:15px solid #fff;margin-left:4px;}
+.v-title{font-size:12px;color:rgba(255,255,255,.85);font-weight:600;}
+.v-sub{font-size:9px;color:rgba(255,255,255,.45);}
+.v-badge{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.55);border-radius:20px;padding:3px 9px;font-size:9px;color:#fff;font-weight:600;}
+.v-share{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);border-radius:20px;padding:3px 9px;font-size:9px;color:#fff;cursor:pointer;}
+
+/* Photos */
+.photo-row{display:flex;gap:6px;margin-bottom:14px;}
+.photo-item{flex:1;aspect-ratio:4/3;border-radius:10px;display:flex;align-items:flex-end;padding:5px 7px;}
+.photo-time{font-size:11px;font-weight:700;color:#666;}
+
+/* Story cards */
+.story-card{background:#fff;border-radius:var(--r);border:1px solid var(--border);overflow:hidden;margin-bottom:8px;display:flex;align-items:stretch;}
+.story-accent{width:4px;flex-shrink:0;}
+.story-body{padding:11px 12px;flex:1;}
+.story-title{font-size:11px;font-weight:700;color:var(--text);margin-bottom:4px;display:flex;align-items:center;gap:6px;}
+.story-num{width:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+.story-val{font-size:15px;font-weight:800;}
+.story-unit{font-size:8px;color:var(--muted);}
+
+/* Teacher comment */
+.teacher-card{background:var(--yellow-light);border-radius:var(--r);padding:12px 14px;margin-bottom:10px;border:1px solid var(--yellow-border);}
+
+/* Next tip */
+.tip-card{background:#f7fdf9;border-radius:var(--r);padding:12px 14px;margin-bottom:10px;border:1px solid #d4f5ec;}
+.tip-dot{width:5px;height:5px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:5px;}
+
+/* Bar chart */
+.bar-chart{display:flex;align-items:flex-end;gap:3px;height:64px;padding-bottom:4px;}
+.bar-col{flex:1;display:flex;align-items:flex-end;}
+.bar-fill{width:100%;border-radius:3px 3px 0 0;}
+.time-axis{display:flex;justify-content:space-between;margin-top:4px;}
+.time-axis span{font-size:8px;color:#ccc;}
+
+/* Insight box */
+.insight-box{margin-top:10px;padding:9px 11px;border-radius:var(--rsm);}
+.insight-title{font-size:9px;font-weight:700;margin-bottom:3px;}
+.insight-desc{font-size:10px;color:var(--sub);line-height:1.5;}
+
+/* Speed/activity bars */
+.activity-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.ab-label{font-size:10px;color:var(--sub);min-width:72px;}
+.ab-track{flex:1;height:8px;background:#f0f0f0;border-radius:4px;overflow:hidden;}
+.ab-fill{height:100%;border-radius:4px;}
+.ab-val{font-size:10px;font-weight:600;color:#333;min-width:28px;text-align:right;}
+
+/* Intensity bar */
+.intensity-wrap{display:flex;height:20px;border-radius:8px;overflow:hidden;margin-bottom:8px;}
+.int-seg{display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;}
+
+/* Heatmap */
+.hmap-grid{display:grid;gap:2px;}
+.hmap-cell{aspect-ratio:1;border-radius:2px;}
+.hmap-overlay{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;}
+.hmap-legend{display:flex;gap:5px;align-items:center;margin-bottom:8px;}
+.hmap-swatch{width:10px;height:10px;border-radius:1px;}
+
+/* Time chips */
+.chips{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;}
+.chip{font-size:9px;padding:3px 9px;border-radius:20px;border:1px solid #eee;background:#fff;color:#888;cursor:pointer;font-weight:500;transition:all .15s;}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green);}
+
+/* Interaction timeline */
+.tl-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.tl-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.tl-blocks{flex:1;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;height:13px;}
+.tl-block{border-radius:2px;}
+.tl-time{font-size:10px;font-weight:600;min-width:24px;text-align:right;}
+.tl-axis{display:flex;justify-content:space-between;padding:0 44px;margin-bottom:8px;}
+.tl-axis span{font-size:8px;color:#ccc;}
+
+/* Comparison bars */
+.cmp-wrap{display:flex;gap:8px;align-items:flex-end;margin-bottom:8px;}
+.cmp-col{flex:1;text-align:center;}
+.cmp-bar{border-radius:6px 6px 0 0;display:flex;align-items:center;justify-content:center;}
+.cmp-label{font-size:9px;color:var(--muted);margin-top:5px;line-height:1.4;}
+.cmp-arrow{display:flex;align-items:center;padding-bottom:24px;color:var(--muted);font-size:14px;}
+
+/* Moment cards */
+.moment{border-radius:0 var(--rsm) var(--rsm) 0;padding:9px 12px;margin-bottom:7px;}
+.moment-time{font-size:10px;font-weight:700;color:var(--text);}
+.moment-desc{font-size:9px;color:#666;line-height:1.5;margin-top:2px;}
+
+/* Development card */
+.dev-card{background:#f7fdf9;border-radius:var(--r);padding:12px 14px;margin-bottom:10px;border:1px solid #d4f5ec;}
+
+/* Section heading */
+.sec-head{font-size:10px;font-weight:700;color:#333;margin:4px 0 8px;}
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="notch"><div class="notch-bar"></div></div>
+  <div class="status"><span>15:42</span><span>●●● ⊘ ■</span></div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-row">
+      <div class="avatar">지우</div>
+      <div>
+        <div class="child-name">김지우의 오늘</div>
+        <div class="child-sub">2025년 9월 4일 · 1회차 수업 · 15:00–15:40</div>
+      </div>
+      <div class="mood">
+        <div class="mood-emoji">😄</div>
+        <div class="mood-label">활발한 날</div>
+      </div>
+    </div>
+    <div class="tab-row">
+      <div class="tab active" onclick="setTab(0)">오늘 하루</div>
+      <div class="tab" onclick="setTab(1)">움직임</div>
+      <div class="tab" onclick="setTab(2)">탐색</div>
+      <div class="tab" onclick="setTab(3)">관계</div>
+    </div>
+  </div>
+
+  <div class="phone-body">
+
+    <!-- ══ TAB 0: 오늘 하루 ══ -->
+    <div class="page active" id="page-0">
+
+      <!-- Video -->
+      <div class="video-wrap">
+        <div class="play-btn"><div class="play-tri"></div></div>
+        <div class="v-title">하이라이트 클립 · 0:42</div>
+        <div class="v-sub">15:28 · 선생님+또래와 최고 활동 순간</div>
+        <div class="v-badge">● LIVE 저장됨</div>
+        <div class="v-share">공유</div>
+      </div>
+
+      <!-- Photos -->
+      <div class="sec-head">📷 오늘의 사진 <span style="color:var(--muted);font-weight:400;">3장</span></div>
+      <div class="photo-row">
+        <div class="photo-item" style="background:#e0e0de;">
+          <span class="photo-time">15:05</span>
+        </div>
+        <div class="photo-item" style="background:#d6d6d4;">
+          <span class="photo-time">15:22</span>
+        </div>
+        <div class="photo-item" style="background:#ccccca;">
+          <span class="photo-time">15:35</span>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="hl-card">
+        <div class="section-tag" style="color:var(--green);">오늘 지우는요 ✨</div>
+        <div style="font-size:14px;font-weight:700;color:var(--text);line-height:1.6;">처음엔 선생님 곁에서 조심조심 시작했는데,<br>친구들과 어울리면서 <span style="color:var(--green-dark);">활짝 열렸어요!</span></div>
+        <div class="desc" style="margin-top:6px;">15:20 이후 활동량이 3배 이상 늘었고, 친구들과 함께 뛰어다니는 모습이 인상적이었어요.</div>
+      </div>
+
+      <!-- Story cards -->
+      <div class="sec-head">오늘의 이야기</div>
+
+      <div class="story-card">
+        <div class="story-accent" style="background:var(--green-dark);"></div>
+        <div class="story-body">
+          <div class="story-title">몸을 많이 움직였어요 <span class="badge bg">활발</span></div>
+          <div class="desc">오늘 총 <b style="color:var(--green-dark);">1,240걸음</b>을 걸었어요. 후반 20분에 걸음의 62%가 몰렸어요.</div>
+        </div>
+        <div class="story-num" style="background:var(--green-light);">
+          <div class="story-val" style="color:var(--green-dark);">1,240</div>
+          <div class="story-unit">걸음</div>
+        </div>
+      </div>
+
+      <div class="story-card">
+        <div class="story-accent" style="background:var(--orange);"></div>
+        <div class="story-body">
+          <div class="story-title">공간을 넓게 탐색했어요 <span class="badge bo">탐색</span></div>
+          <div class="desc">처음엔 선생님 가까이 앉아 있다가, 점점 <b style="color:var(--orange);">수업 공간 전체</b>를 돌아다녔어요.</div>
+        </div>
+        <div class="story-num" style="background:var(--orange-light);">
+          <div class="story-val" style="color:var(--orange);">340m</div>
+          <div class="story-unit">이동거리</div>
+        </div>
+      </div>
+
+      <div class="story-card" style="margin-bottom:12px;">
+        <div class="story-accent" style="background:var(--blue);"></div>
+        <div class="story-body">
+          <div class="story-title">친구들과 잘 어울렸어요 <span class="badge bb">사회성</span></div>
+          <div class="desc">선생님·엄마·또래 모두와 골고루 시간을 보냈어요. 친구와 함께할 때 <b style="color:var(--blue);">에너지가 3배!</b></div>
+        </div>
+        <div class="story-num" style="background:var(--blue-light);">
+          <div class="story-val" style="color:var(--blue);">3.1×</div>
+          <div class="story-unit">활동 배율</div>
+        </div>
+      </div>
+
+      <!-- Teacher comment -->
+      <div class="teacher-card">
+        <div style="font-size:10px;color:#b8860b;font-weight:700;margin-bottom:5px;">👩‍🏫 선생님 한마디</div>
+        <div class="desc">"지우가 처음엔 낯을 많이 가렸는데, 후반부에 친구들과 신나게 뛰어다니는 모습이 정말 기특했어요. 다음 수업이 기대됩니다 😊"</div>
+        <div style="font-size:9px;color:var(--muted);margin-top:5px;">최지영 선생님 · 15:41 작성</div>
+      </div>
+
+      <!-- Next tips -->
+      <div class="tip-card">
+        <div style="font-size:10px;color:var(--green-dark);font-weight:700;margin-bottom:7px;">다음 수업에서 주목해보세요 👀</div>
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          <div style="display:flex;align-items:flex-start;gap:6px;"><div class="tip-dot"></div><div class="desc">처음 10분, 엄마와 함께 공간 탐색하는 루틴을 유지해보세요</div></div>
+          <div style="display:flex;align-items:flex-start;gap:6px;"><div class="tip-dot"></div><div class="desc">친구에게 먼저 다가가는 행동이 늘어나는지 살펴봐요</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TAB 1: 움직임 ══ -->
+    <div class="page" id="page-1">
+
+      <div class="hl-card" style="border-color:#eaf5f0;">
+        <div class="section-tag" style="color:var(--green);">오늘 움직임 요약</div>
+        <div style="font-size:13px;font-weight:700;color:var(--text);line-height:1.5;margin-bottom:8px;">후반부에 폭발적으로<br>활동량이 늘었어요 🏃</div>
+        <div class="mini-grid">
+          <div class="mini-card"><div class="mc-val">1,240</div><div class="mc-label">걸음수</div></div>
+          <div class="mini-card"><div class="mc-val">1.4<span>km/h</span></div><div class="mc-label">평균 속도</div></div>
+          <div class="mini-card"><div class="mc-val">340<span>m</span></div><div class="mc-label">이동거리</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">시간대별 활동량</div>
+        <div style="font-size:9px;color:var(--muted);margin-bottom:10px;">5분 단위 걸음수 · 진할수록 활발</div>
+        <div class="bar-chart" id="steps-chart"></div>
+        <div class="time-axis">
+          <span>15:00</span><span>15:10</span><span>15:20</span><span>15:30</span><span>15:40</span>
+        </div>
+        <div class="insight-box" style="background:var(--green-light);">
+          <div class="insight-title" style="color:var(--green-dark);">👆 이게 뭘 뜻하냐면</div>
+          <div class="insight-desc">15:20 이후 친구들과 합류하면서 걸음수가 2~3배 늘었어요. 친구와 함께하면 자연스럽게 더 많이 움직이게 돼요!</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">운동 강도 분포 <span class="badge bo">중간</span></div>
+        <div style="font-size:9px;color:var(--muted);margin-bottom:8px;">이번 수업 전체 기준</div>
+        <div class="intensity-wrap">
+          <div class="int-seg" style="width:22%;background:#D4F5EC;color:#00A87A;">낮음 22%</div>
+          <div class="int-seg" style="width:50%;background:var(--green);color:#fff;">중간 50%</div>
+          <div class="int-seg" style="width:28%;background:var(--green-dark);color:#fff;">높음 28%</div>
+        </div>
+        <div style="font-size:9px;color:var(--sub);line-height:1.5;">고강도 구간(28%)이 첫 수업 평균보다 높아요. 에너지 수준이 좋은 편입니다.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">어떻게 움직였나요?</div>
+        <div class="activity-bar-row"><span class="ab-label">뛰었어요</span><div class="ab-track"><div class="ab-fill" style="width:28%;background:var(--green-dark);"></div></div><span class="ab-val">28%</span></div>
+        <div class="activity-bar-row"><span class="ab-label">빠르게 걸었어요</span><div class="ab-track"><div class="ab-fill" style="width:45%;background:var(--green);"></div></div><span class="ab-val">45%</span></div>
+        <div class="activity-bar-row"><span class="ab-label">천천히 걸었어요</span><div class="ab-track"><div class="ab-fill" style="width:19%;background:#7ED6C1;"></div></div><span class="ab-val">19%</span></div>
+        <div class="activity-bar-row" style="margin:0;"><span class="ab-label">쉬었어요</span><div class="ab-track"><div class="ab-fill" style="width:8%;background:#E0E0E0;"></div></div><span class="ab-val">8%</span></div>
+        <div class="insight-box" style="background:var(--green-light);margin-top:10px;">
+          <div class="insight-title" style="color:var(--green-dark);">👆 이게 뭘 뜻하냐면</div>
+          <div class="insight-desc">뛰기+빠른 걷기가 73%! 수업의 4분의 3을 활발하게 움직인 거예요 🎉</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">수업 구간별 참여 패턴</div>
+        <div style="font-size:9px;color:var(--muted);margin-bottom:8px;">준비 · 도입 · 전개 · 마무리 · 정리</div>
+        <div style="display:flex;gap:2px;margin-bottom:4px;">
+          <div style="height:16px;flex:1;background:#E0E0E0;border-radius:2px;"></div>
+          <div style="height:16px;flex:1;background:#FFB547;border-radius:2px;"></div>
+          <div style="height:16px;flex:1.5;background:var(--green);border-radius:2px;"></div>
+          <div style="height:16px;flex:2;background:var(--green-dark);border-radius:2px;"></div>
+          <div style="height:16px;flex:.8;background:#FFB547;border-radius:2px;"></div>
+          <div style="height:16px;flex:.7;background:#D4F5EC;border-radius:2px;"></div>
+        </div>
+        <div style="display:flex;gap:2px;">
+          <span style="font-size:7px;color:#ccc;flex:1;text-align:center;">준비</span>
+          <span style="font-size:7px;color:#ccc;flex:1;text-align:center;">도입</span>
+          <span style="font-size:7px;color:#ccc;flex:1.5;text-align:center;">전개1</span>
+          <span style="font-size:7px;color:#ccc;flex:2;text-align:center;">전개2</span>
+          <span style="font-size:7px;color:#ccc;flex:.8;text-align:center;">마무리</span>
+          <span style="font-size:7px;color:#ccc;flex:.7;text-align:center;">정리</span>
+        </div>
+        <div style="font-size:9px;color:var(--sub);line-height:1.5;margin-top:8px;">전개2 구간(15:20~15:35)에서 참여도가 가장 높았어요. 첫 수업 치고 훌륭한 적응 속도입니다.</div>
+      </div>
+    </div>
+
+    <!-- ══ TAB 2: 탐색 ══ -->
+    <div class="page" id="page-2">
+
+      <div class="hl-card" style="border-color:#fff5e6;">
+        <div class="section-tag" style="color:var(--orange);">오늘 탐색 요약</div>
+        <div style="font-size:13px;font-weight:700;color:var(--text);line-height:1.5;margin-bottom:2px;">처음엔 한 곳에 있다가<br>점점 넓게 돌아다녔어요 🗺️</div>
+        <div style="font-size:10px;color:var(--muted);">공간 탐색률 41% · 첫 수업 기준치</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">어디에 있었나요? <span class="badge bo" id="hm-badge">전체</span></div>
+        <div style="font-size:9px;color:var(--muted);margin-bottom:8px;">색이 진할수록 오래 머문 곳이에요</div>
+        <div class="chips">
+          <button class="chip on" id="tc-all" onclick="setHeat('all')">전체 40분</button>
+          <button class="chip" id="tc-t1" onclick="setHeat('t1')">15:00–10</button>
+          <button class="chip" id="tc-t2" onclick="setHeat('t2')">15:10–20</button>
+          <button class="chip" id="tc-t3" onclick="setHeat('t3')">15:20–40</button>
+        </div>
+        <div style="position:relative;margin-bottom:8px;">
+          <div id="fine-grid" class="hmap-grid" style="grid-template-columns:repeat(8,1fr);"></div>
+          <div id="zone-overlays" class="hmap-overlay"></div>
+        </div>
+        <div class="hmap-legend">
+          <div class="hmap-swatch" style="background:#009672;"></div>
+          <div class="hmap-swatch" style="background:#00C896;"></div>
+          <div class="hmap-swatch" style="background:#7ED6C1;"></div>
+          <div class="hmap-swatch" style="background:#D4F5EC;"></div>
+          <div class="hmap-swatch" style="background:#f5f5f5;border:.5px solid #eee;"></div>
+          <span style="font-size:8px;color:var(--muted);">오래 머문 곳 → 잠깐 → 안 간 곳</span>
+        </div>
+        <div class="insight-box" style="background:var(--orange-light);">
+          <div class="insight-title" style="color:var(--orange);">👆 이게 뭘 뜻하냐면</div>
+          <div class="insight-desc" id="hm-insight">수업 구역과 앉기 구역을 고루 이용했어요. 시간대 버튼을 눌러보면 지우가 어떻게 이동했는지 볼 수 있어요!</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">어디서 얼마나 있었나요?</div>
+        <div id="zone-bars"></div>
+      </div>
+    </div>
+
+    <!-- ══ TAB 3: 관계 ══ -->
+    <div class="page" id="page-3">
+
+      <div class="hl-card" style="border-color:#eaf3ff;">
+        <div class="section-tag" style="color:var(--blue);">오늘 관계 요약</div>
+        <div style="font-size:13px;font-weight:700;color:var(--text);line-height:1.5;margin-bottom:2px;">선생님 → 엄마 → 친구,<br>자연스럽게 세상을 넓혔어요 🤝</div>
+        <div style="font-size:10px;color:var(--muted);">친구와 함께하면 활동량이 3.1배!</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">누구와 얼마나 함께했나요?</div>
+        <div style="font-size:9px;color:var(--muted);margin-bottom:10px;">색 블록 = 함께한 시간 (5분 단위)</div>
+        <div class="tl-row">
+          <div class="tl-avatar" style="background:var(--green-light);color:var(--green-dark);">선생</div>
+          <div style="flex:1;">
+            <div style="font-size:10px;font-weight:600;color:#222;margin-bottom:3px;">선생님과 함께 <span style="color:var(--green-dark);font-size:9px;">20분</span></div>
+            <div class="tl-blocks">
+              <div class="tl-block" style="background:#009672;opacity:.9;"></div>
+              <div class="tl-block" style="background:#009672;opacity:.7;"></div>
+              <div class="tl-block" style="background:#f0f0f0;"></div>
+              <div class="tl-block" style="background:#f0f0f0;"></div>
+              <div class="tl-block" style="background:#009672;"></div>
+              <div class="tl-block" style="background:#009672;opacity:.8;"></div>
+              <div class="tl-block" style="background:#f0f0f0;"></div>
+              <div class="tl-block" style="background:#f0f0f0;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="tl-row">
+          <div class="tl-avatar" style="background:var(--red-light);color:#E03737;">엄마</div>
+          <div style="flex:1;">
+            <div style="font-size:10px;font-weight:600;color:#222;margin-bottom:3px;">엄마와 함께 <span style="color:var(--red);font-size:9px;">20분</span></div>
+            <div class="tl-blocks">
+              <div class="tl-block" style="background:#f0f0f0;"></div>
+              <div class="tl-block" style="background:#f0f0f0;"></div>
+              <div class="tl-block" style="background:#F4845F;opacity:.8;"></div>
+              <div class="tl-block" style="background:#F4845F;opacity:.6;"></div>
+              <div class="tl-block" style="background:#f0f0f0;"></div>
+              <div class="tl-block" style="background:#f0f0f0;"></div>
+              <div class="tl-block" style="background:#F4845F;opacity:.9;"></div>
+              <div class="tl-block" style="background:#F4845F;opacity:.7;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="tl-row" style="margin-bottom:4px;">
+          <div class="tl-avatar" style="background:var(--blue-light);color:var(--blue);">친구</div>
+          <div style="flex:1;">
+            <div style="font-size:10px;font-weight:600;color:#222;margin-bottom:3px;">친구와 함께 <span style="color:var(--blue);font-size:9px;">20분</span></div>
+            <div class="tl-blocks">
+              <div class="tl-block" style="background:#f0f0f0;"></div>
+              <div class="tl-block" style="background:#7EC8F0;opacity:.5;"></div>
+              <div class="tl-block" style="background:#f0f0f0;"></div>
+              <div class="tl-block" style="background:#2B7FE8;opacity:.9;"></div>
+              <div class="tl-block" style="background:#2B7FE8;"></div>
+              <div class="tl-block" style="background:#f0f0f0;"></div>
+              <div class="tl-block" style="background:#2B7FE8;opacity:.8;"></div>
+              <div class="tl-block" style="background:#2B7FE8;opacity:.9;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="tl-axis"><span>15:00</span><span>15:20</span><span>15:40</span></div>
+        <div class="insight-box" style="background:var(--blue-light);">
+          <div class="insight-title" style="color:var(--blue);">👆 이게 뭘 뜻하냐면</div>
+          <div class="insight-desc">선생님과 시작 → 엄마와 안심 → 친구와 신나게! 이 순서가 새로운 환경에 적응하는 자연스러운 과정이에요.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">친구와 함께하면 얼마나 달라지나요?</div>
+        <div class="cmp-wrap">
+          <div class="cmp-col">
+            <div class="cmp-bar" style="height:34px;background:#D4F5EC;"><span style="font-size:9px;color:var(--green-dark);font-weight:700;">72걸음</span></div>
+            <div class="cmp-label">혼자일 때<br>(5분 평균)</div>
+          </div>
+          <div class="cmp-arrow">→</div>
+          <div class="cmp-col" style="flex:3.1;">
+            <div class="cmp-bar" style="height:106px;background:var(--green-dark);"><span style="font-size:9px;color:#fff;font-weight:700;">223걸음</span></div>
+            <div class="cmp-label">친구와 함께일 때<br>(5분 평균)</div>
+          </div>
+        </div>
+        <div style="text-align:center;font-size:12px;font-weight:700;color:var(--green-dark);">친구와 함께하면 3.1배 더 활발해요! 🎉</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">주요 순간</div>
+        <div class="moment" style="background:#f7fdf9;border-left:3px solid var(--green-dark);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+            <span class="moment-time">15:00 – 15:10</span>
+            <span class="badge bg">선생님 주도</span>
+          </div>
+          <div class="moment-desc">선생님과 준비운동 · 걸음수 낮고 속도 느림 (0.7km/h)</div>
+        </div>
+        <div class="moment" style="background:#fff9f7;border-left:3px solid var(--red);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+            <span class="moment-time">15:10 – 15:20</span>
+            <span class="badge" style="background:var(--red-light);color:#E03737;">엄마와 함께</span>
+          </div>
+          <div class="moment-desc">엄마와 공간 탐색 · 이동거리 소폭 증가 (35m)</div>
+        </div>
+        <div class="moment" style="background:#f7fdf9;border-left:3px solid var(--green);margin-bottom:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+            <span class="moment-time">15:20 – 15:40</span>
+            <span class="badge bg">최고 활동</span>
+          </div>
+          <div class="moment-desc">선생님 + 또래와 수업 구역 · 걸음수 최다 (620보), 속도 2.2km/h</div>
+        </div>
+      </div>
+
+      <div class="dev-card">
+        <div style="font-size:10px;color:var(--green-dark);font-weight:700;margin-bottom:5px;">발달 관점에서 보면요 💚</div>
+        <div style="font-size:10px;color:#444;line-height:1.65;">선생님 곁에서 시작해 엄마와 안심하고, 친구에게 스스로 다가간 패턴은 <b>애착이 안정적으로 형성된 아이</b>에게서 나타나는 건강한 신호예요. 첫 수업인데 정말 잘했어요!</div>
+      </div>
+    </div>
+
+  </div>
+  <div class="home-bar"><div class="home-indicator"></div></div>
+</div>
+
+<script>
+function setTab(i){
+  document.querySelectorAll('.tab').forEach((t,idx)=>t.classList.toggle('active',idx===i));
+  document.querySelectorAll('.page').forEach((p,idx)=>p.classList.toggle('active',idx===i));
+}
+
+// Steps bar chart
+(function(){
+  const vals=[95,110,130,115,210,240,195,170];
+  const max=Math.max(...vals);
+  const el=document.getElementById('steps-chart');
+  if(!el)return;
+  vals.forEach(v=>{
+    const col=document.createElement('div');
+    col.className='bar-col';
+    const h=Math.round((v/max)*58);
+    const bg=v===max?'#009672':v>=180?'#00C896':v>=120?'#7ED6C1':'#D4F5EC';
+    col.innerHTML=`<div class="bar-fill" style="height:${h}px;background:${bg};"></div>`;
+    el.appendChild(col);
+  });
+})();
+
+// Heatmap
+const ZONE_MAP=[
+  ['L','L','L','L','L','L','L','L'],
+  ['L','L','L','L','L','L','L','L'],
+  ['A','A','A','A','C','C','C','C'],
+  ['E','E','E','E','E','E','E','E'],
+];
+const ZONES={L:'수업 구역',A:'앉기 구역',C:'이동통로',E:'입구·대기'};
+const HEAT={
+  all:{L:0.88,A:0.68,C:0.34,E:0.08},
+  t1: {L:0.30,A:0.92,C:0.42,E:0.18},
+  t2: {L:0.60,A:0.62,C:0.50,E:0.12},
+  t3: {L:0.97,A:0.18,C:0.28,E:0.05},
+};
+const MINS={
+  all:{L:18,A:14,C:5,E:2},
+  t1: {L:3, A:9, C:2,E:1},
+  t2: {L:6, A:6, C:3,E:1},
+  t3: {L:17,A:1, C:1,E:0},
+};
+const INSIGHTS={
+  all:'수업 구역과 앉기 구역을 고루 이용했어요. 시간대 버튼을 눌러보면 지우가 어떻게 이동했는지 볼 수 있어요!',
+  t1: '초반 10분은 선생님 곁 앉기 구역에서 많이 보냈어요. 낯선 공간에 적응하는 시간이에요.',
+  t2: '중반엔 수업 구역으로 조금씩 이동했어요. 용기를 내고 있는 중이에요!',
+  t3: '후반 20분은 수업 구역 전체를 누볐어요. 완전히 적응하고 신나게 뛰어다닌 시간이에요 🎉',
+};
+function heatBg(v){
+  if(v>=0.8)return'#009672';
+  if(v>=0.55)return'#00C896';
+  if(v>=0.32)return'#7ED6C1';
+  if(v>=0.12)return'#D4F5EC';
+  return'#f5f5f5';
+}
+function buildHeat(slice){
+  const heat=HEAT[slice];
+  const grid=document.getElementById('fine-grid');
+  if(!grid)return;
+  grid.innerHTML='';
+  for(let r=0;r<4;r++)for(let c=0;c<8;c++){
+    const k=ZONE_MAP[r][c];
+    const cell=document.createElement('div');
+    cell.className='hmap-cell';
+    cell.style.background=heatBg(heat[k]||0);
+    grid.appendChild(cell);
+  }
+  const ov=document.getElementById('zone-overlays');
+  ov.innerHTML='';
+  const bounds={};
+  for(let r=0;r<4;r++)for(let c=0;c<8;c++){
+    const k=ZONE_MAP[r][c];
+    if(!bounds[k])bounds[k]={minR:r,maxR:r,minC:c,maxC:c};
+    else{bounds[k].minR=Math.min(bounds[k].minR,r);bounds[k].maxR=Math.max(bounds[k].maxR,r);bounds[k].minC=Math.min(bounds[k].minC,c);bounds[k].maxC=Math.max(bounds[k].maxC,c);}
+  }
+  Object.entries(bounds).forEach(([k,b])=>{
+    const v=heat[k]||0,m=MINS[slice][k]||0;
+    const tc=v>=0.55?'#fff':'#555';
+    const el=document.createElement('div');
+    el.style.cssText=`position:absolute;left:calc(${b.minC*(100/8)}% + 2px);top:calc(${b.minR*(100/4)}% + 2px);width:calc(${(b.maxC-b.minC+1)*(100/8)}% - 4px);height:calc(${(b.maxR-b.minR+1)*(100/4)}% - 4px);display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;`;
+    el.innerHTML=`<span style="font-size:9px;font-weight:700;color:${tc};text-align:center;line-height:1.3;">${ZONES[k]}</span>${m>0?`<span style="font-size:7px;color:${tc};opacity:.8;margin-top:1px;">${m}분</span>`:''}`;
+    ov.appendChild(el);
+  });
+  // Zone bars
+  const bars=document.getElementById('zone-bars');
+  bars.innerHTML='';
+  const order=['L','A','C'];
+  const colors={L:'#009672',A:'#7ED6C1',C:'#D4F5EC'};
+  const names={L:'수업 구역에서',A:'앉기 구역에서',C:'이동하면서'};
+  const maxM=Math.max(...order.map(k=>MINS[slice][k]||0));
+  order.forEach(k=>{
+    const m=MINS[slice][k]||0;
+    if(!m)return;
+    const pct=Math.round((m/maxM)*100);
+    const row=document.createElement('div');
+    row.className='activity-bar-row';
+    row.innerHTML=`<span class="ab-label">${names[k]}</span><div class="ab-track"><div class="ab-fill" style="width:${pct}%;background:${colors[k]};"></div></div><span class="ab-val">${m}분</span>`;
+    bars.appendChild(row);
+  });
+}
+function setHeat(s){
+  ['all','t1','t2','t3'].forEach(k=>document.getElementById('tc-'+k).classList.remove('on'));
+  document.getElementById('tc-'+s).classList.add('on');
+  const labels={all:'전체',t1:'15:00~10',t2:'15:10~20',t3:'15:20~40'};
+  document.getElementById('hm-badge').textContent=labels[s];
+  document.getElementById('hm-insight').textContent=INSIGHTS[s];
+  buildHeat(s);
+}
+buildHeat('all');
+</script>
+</body>
+</html>
